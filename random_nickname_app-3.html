@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Roboxe - Générateur d'Avatars Robotiques</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Orbitron', monospace;
+            background: #0a0a0f;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.1) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            background: linear-gradient(145deg, rgba(25, 30, 50, 0.9), rgba(15, 20, 35, 0.9));
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            padding: 40px;
+            border-radius: 25px;
+            box-shadow: 
+                0 0 50px rgba(0, 255, 255, 0.2),
+                inset 0 0 50px rgba(0, 255, 255, 0.05);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #ffff00, #00ffff);
+            border-radius: 25px;
+            z-index: -1;
+            animation: borderGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes borderGlow {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(145deg, rgba(25, 30, 50, 0.95), rgba(15, 20, 35, 0.95));
+            border-radius: 23px;
+            z-index: -1;
+        }
+
+        h1 {
+            color: #00ffff;
+            margin-bottom: 30px;
+            font-size: 2.8em;
+            font-weight: 900;
+            text-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff,
+                0 0 30px #00ffff;
+            animation: pulse 2s ease-in-out infinite alternate;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        @keyframes pulse {
+            0% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff, 0 0 30px #00ffff; }
+            100% { text-shadow: 0 0 20px #00ffff, 0 0 30px #00ffff, 0 0 40px #00ffff; }
+        }
+
+        .subtitle {
+            color: #ff00ff;
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            color: #00ffff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px 25px;
+            font-size: 1.2em;
+            font-family: 'Orbitron', monospace;
+            font-weight: 700;
+            background: rgba(0, 0, 0, 0.7);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 15px;
+            color: #00ffff;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input[type="text"]::placeholder {
+            color: rgba(0, 255, 255, 0.5);
+            text-transform: uppercase;
+        }
+
+        input[type="text"]:focus {
+            border-color: #00ffff;
+            box-shadow: 
+                0 0 20px rgba(0, 255, 255, 0.5),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            color: #000;
+            border: none;
+            padding: 18px 35px;
+            font-size: 1.2em;
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            min-width: 200px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 
+                0 10px 25px rgba(255, 0, 255, 0.4),
+                0 0 30px rgba(0, 255, 255, 0.3);
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .btn:disabled {
+            background: #333;
+            color: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(45deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
+            border: 2px solid rgba(255, 0, 255, 0.5);
+            border-radius: 20px;
+            color: #fff;
+            font-size: 1.4em;
+            font-weight: 700;
+            display: none;
+            animation: resultAppear 0.8s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 
+                0 0 30px rgba(255, 0, 255, 0.3),
+                inset 0 0 30px rgba(255, 0, 255, 0.1);
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        @keyframes resultAppear {
+            0% {
+                opacity: 0;
+                transform: scale(0.8) rotateX(90deg);
+            }
+            50% {
+                transform: scale(1.1) rotateX(0deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateX(0deg);
+            }
+        }
+
+        .nickname-display {
+            font-size: 1.8em;
+            color: #00ffff;
+            text-shadow: 
+                0 0 10px #00ffff,
+                0 0 20px #00ffff;
+            margin-top: 15px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            0% { 
+                text-shadow: 0 0 10px #00ffff, 0 0 20px #00ffff;
+                transform: scale(1);
+            }
+            100% { 
+                text-shadow: 0 0 15px #00ffff, 0 0 25px #00ffff, 0 0 35px #00ffff;
+                transform: scale(1.02);
+            }
+        }
+
+        .assigned-list {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .assigned-list h3 {
+            color: #ff00ff;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.5em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+        }
+
+        .assigned-item {
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.1), rgba(255, 0, 255, 0.1));
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 12px;
+            border-left: 4px solid #00ffff;
+            border-right: 4px solid #ff00ff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .assigned-item:hover {
+            background: linear-gradient(90deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .status {
+            margin-top: 25px;
+            font-size: 1.2em;
+            color: #00ffff;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .remaining-count {
+            color: #ff00ff;
+            font-weight: 900;
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            animation: countPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes countPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .circuit-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        .circuit-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            height: 1px;
+            animation: circuitFlow 4s linear infinite;
+        }
+
+        @keyframes circuitFlow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(200%); }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+                margin: 10px;
+            }
+            
+            h1 {
+                font-size: 2.2em;
+                letter-spacing: 2px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 8px 0;
+                min-width: auto;
+            }
+            
+            .subtitle {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <div class="circuit-lines">
+            <div class="circuit-line" style="top: 20%; width: 100%; animation-delay: 0s;"></div>
+            <div class="circuit-line" style="top: 60%; width: 100%; animation-delay: 2s;"></div>
+            <div class="circuit-line" style="top: 80%; width: 100%; animation-delay: 1s;"></div>
+        </div>
+        
+        <h1>🤖 ROBOXE</h1>
+        <div class="subtitle">⚡ Générateur d'Identité Robotique ⚡</div>
+        
+        <div class="input-section">
+            <label for="studentName">🔧 SAISIS TON PRÉNOM :</label>
+            <input type="text" id="studentName" placeholder="AGENT_XXXX" maxlength="30">
+        </div>
+        
+        <button class="btn" id="generateBtn">
+            ⚡ ACTIVER PROTOCOLE
+        </button>
+        
+        <button class="btn" id="resetBtn">
+            🔒 RESET SYSTÈME
+        </button>
+        
+        <button class="btn" id="exportBtn">
+            🔒 EXPORT EXCEL
+        </button>
+        
+        <div class="result" id="result"></div>
+        
+        <div class="status">
+            <div class="remaining-count" id="remainingCount">
+                28 AVATARS ROBOTIQUES DISPONIBLES
+            </div>
+        </div>
+        
+        <div class="assigned-list" id="assignedList">
+            <h3>📊 REGISTRE DES CYBORGS ACTIVÉS</h3>
+            <div id="assignedItems"></div>
+        </div>
+    </div>
+
+    <script>
+        // Générer les étoiles dans le fond
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Liste des pseudonymes disponibles
+        const originalNicknames = [
+            'Flarepunch', 'Helioshot', 'Punchtron', 'Gearbox', 'Voltmax',
+            'Ironpunch', 'Mechaforce', 'Steelstrike', 'Circuitpunch', 'Nanogear',
+            'Croctech', 'Fangtron', 'Microclaw', 'Boltroïd', 'Snapgear',
+            'Clawbot', 'Shockbot', 'Voltspin', 'Ampdrive', 'Turbospin',
+            'Sparkbot', 'Coilmax', 'Electropulse', 'Sunstrike', 'Raygear',
+            'Solargear', 'Photonhit', 'Lightblast'
+        ];
+
+        // Variables pour gérer l'état de l'application
+        let availableNicknames = [...originalNicknames];
+        let assignedPairs = [];
+
+        function updateRemainingCount() {
+            const countElement = document.getElementById('remainingCount');
+            countElement.textContent = `${availableNicknames.length} AVATAR${availableNicknames.length > 1 ? 'S' : ''} ROBOTIQUE${availableNicknames.length > 1 ? 'S' : ''} DISPONIBLE${availableNicknames.length > 1 ? 'S' : ''}`;
+        }
+
+        function updateAssignedList() {
+            const assignedItemsElement = document.getElementById('assignedItems');
+            const assignedListElement = document.getElementById('assignedList');
+            
+            if (assignedPairs.length === 0) {
+                assignedListElement.style.display = 'none';
+                return;
+            }
+            
+            assignedListElement.style.display = 'block';
+            assignedItemsElement.innerHTML = '';
+            
+            assignedPairs.forEach(pair => {
+                const item = document.createElement('div');
+                item.className = 'assigned-item';
+                item.innerHTML = `
+                    <span><strong>👤 ${pair.name}</strong></span>
+                    <span style="color: #00ffff; font-weight: 900;">🤖 ${pair.nickname}</span>
+                `;
+                assignedItemsElement.appendChild(item);
+            });
+        }
+
+        function generateNickname() {
+            const nameInput = document.getElementById('studentName');
+            const resultDiv = document.getElementById('result');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            const studentName = nameInput.value.trim();
+            
+            // Vérifications
+            if (!studentName) {
+                alert('⚠️ ERREUR : NOM D\'AGENT REQUIS !');
+                nameInput.focus();
+                return;
+            }
+            
+            if (studentName.length < 2) {
+                alert('⚠️ ERREUR : NOM D\'AGENT TROP COURT (MIN. 2 CARACTÈRES) !');
+                nameInput.focus();
+                return;
+            }
+            
+            // Vérifier si ce prénom a déjà été utilisé
+            const existingPair = assignedPairs.find(pair => 
+                pair.name.toLowerCase() === studentName.toLowerCase()
+            );
+            
+            if (existingPair) {
+                resultDiv.innerHTML = `
+                    <div>🔍 AGENT ${studentName.toUpperCase()}</div>
+                    <div>CYBORG DÉJÀ ACTIVÉ :</div>
+                    <div class="nickname-display">🤖 ${existingPair.nickname}</div>
+                `;
+                resultDiv.classList.add('show');
+                return;
+            }
+            
+            // Vérifier s'il reste des pseudonymes
+            if (availableNicknames.length === 0) {
+                alert('🚫 ERREUR : TOUS LES AVATARS ONT ÉTÉ ACTIVÉS !');
+                return;
+            }
+            
+            // Tirer au sort un pseudonyme
+            const randomIndex = Math.floor(Math.random() * availableNicknames.length);
+            const selectedNickname = availableNicknames[randomIndex];
+            
+            // Retirer le pseudonyme de la liste disponible
+            availableNicknames.splice(randomIndex, 1);
+            
+            // Ajouter la paire à la liste des attributions
+            assignedPairs.push({
+                name: studentName,
+                nickname: selectedNickname
+            });
+            
+            // Afficher le résultat
+            resultDiv.innerHTML = `
+                <div>⚡ ACTIVATION RÉUSSIE ⚡</div>
+                <div>AGENT ${studentName.toUpperCase()}</div>
+                <div>CYBORG ASSIGNÉ :</div>
+                <div class="nickname-display">🤖 ${selectedNickname}</div>
+            `;
+            resultDiv.classList.add('show');
+            
+            // Vider le champ de saisie
+            nameInput.value = '';
+            
+            // Mettre à jour l'interface
+            updateRemainingCount();
+            updateAssignedList();
+            
+            // Désactiver le bouton si plus de pseudonymes disponibles
+            if (availableNicknames.length === 0) {
+                generateBtn.disabled = true;
+                generateBtn.textContent = '🚫 LABORATOIRE FERMÉ';
+            }
+        }
+
+        // Code de sécurité pour les fonctions admin
+        const ADMIN_CODE = "PROF2024";
+
+        function askForAdminCode(actionName) {
+            const code = prompt(`🔒 CODE ADMINISTRATEUR REQUIS\nPour ${actionName}, entrez le code :`);
+            if (code === null) return false; // Annulé
+            
+            if (code === ADMIN_CODE) {
+                return true;
+            } else {
+                alert('❌ CODE INCORRECT ! ACCÈS REFUSÉ !');
+                return false;
+            }
+        }
+
+        function resetAll() {
+            console.log('Reset function called'); // Debug
+            
+            // Vérification du code admin
+            if (!askForAdminCode("RÉINITIALISER LE SYSTÈME")) {
+                return;
+            }
+            
+            if (assignedPairs.length === 0) {
+                alert('ℹ️ SYSTÈME DÉJÀ VIDE !');
+                return;
+            }
+            
+            if (confirm('🔄 CONFIRMER LA RÉINITIALISATION COMPLÈTE DU LABORATOIRE ?')) {
+                // Réinitialiser toutes les variables
+                availableNicknames = [...originalNicknames];
+                assignedPairs = [];
+                
+                // Réinitialiser l'interface
+                const nameInput = document.getElementById('studentName');
+                const resultDiv = document.getElementById('result');
+                const generateBtn = document.getElementById('generateBtn');
+                
+                if (nameInput) nameInput.value = '';
+                if (resultDiv) resultDiv.classList.remove('show');
+                if (generateBtn) {
+                    generateBtn.disabled = false;
+                    generateBtn.textContent = '⚡ ACTIVER PROTOCOLE';
+                }
+                
+                updateRemainingCount();
+                updateAssignedList();
+                
+                alert('✅ LABORATOIRE RÉINITIALISÉ !');
+            }
+        }
+
+        function exportToExcel() {
+            // Vérification du code admin
+            if (!askForAdminCode("EXPORTER LES DONNÉES")) {
+                return;
+            }
+            
+            if (assignedPairs.length === 0) {
+                alert('⚠️ AUCUNE DONNÉE À EXPORTER !');
+                return;
+            }
+
+            // Créer le contenu CSV
+            let csvContent = "Prénom,Avatar Robotique\n";
+            assignedPairs.forEach(pair => {
+                csvContent += `${pair.name},${pair.nickname}\n`;
+            });
+
+            // Créer et télécharger le fichier
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', 'roboxe_avatars.csv');
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            alert('📊 EXPORT TERMINÉ ! Fichier sauvegardé : roboxe_avatars.csv');
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('generateBtn').addEventListener('click', generateNickname);
+            document.getElementById('resetBtn').addEventListener('click', resetAll);
+            document.getElementById('exportBtn').addEventListener('click', exportToExcel);
+        });
+
+        // Permettre la validation avec la touche Entrée
+        document.getElementById('studentName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                generateNickname();
+            }
+        });
+
+        // Initialiser l'affichage et créer les étoiles
+        createStars();
+        updateRemainingCount();
+        updateAssignedList();
+    </script>
+</body>
+</html>
